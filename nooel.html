@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi cậu nhân dịp Giáng sinh ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #000;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+        }
+
+        /* FIX: Điều chỉnh lại CSS để video luôn CĂN GIỮA và FULL màn hình */
+        #bg-video {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: -1;
+            transform: translate(-50%, -50%); 
+            object-fit: cover;
+            filter: brightness(0.65); 
+        }
+
+        .container {
+            text-align: center;
+            z-index: 1;
+            padding: 20px;
+            max-width: 90%;
+            background: rgba(0, 0, 0, 0.4); 
+            border-radius: 10px;
+        }
+
+        #typing-text {
+            color: #fff;
+            font-size: 1.8rem;
+            font-weight: bold;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            text-shadow: 0 0 10px #ffcc00, 0 0 20px #ff004c, 0 0 30px #ffcc00;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.5rem;
+            background-color: #fff;
+            margin-left: 5px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        #btn-action {
+            display: none;
+            margin-top: 30px;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(45deg, #ff004c, #ffcc00); 
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 100, 0, 0.7);
+            transition: transform 0.2s;
+            animation: pulse 2s infinite; 
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 100, 0, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(255, 100, 0, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 100, 0, 0); }
+        }
+
+        /* Lớp phủ trong suốt che toàn màn hình để bắt tương tác */
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.01); 
+            z-index: 5; 
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #overlay-text {
+            color: white;
+            font-size: 1.5rem;
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 5px;
+            border: 1px solid white;
+            animation: pulse-text 1.5s infinite alternate;
+        }
+        @keyframes pulse-text {
+            from { opacity: 0.8; }
+            to { opacity: 1; }
+        }
+
+        /* FIX: Ẩn trình phát Youtube khỏi màn hình (chỉ lấy tiếng) */
+        #youtube-player {
+            position: absolute;
+            top: -100px; /* Di chuyển ra khỏi màn hình */
+            left: -100px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            opacity: 0;
+            z-index: -999;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="youtube-player">
+        <iframe id="music-frame" width="1" height="1"
+            src="https://www.youtube.com/embed/g-gI1D_F1eY?autoplay=1&loop=1&playlist=g-gI1D_F1eY&controls=0&modestbranding=1&rel=0&showinfo=0&mute=1" 
+            frameborder="0" allow="autoplay; encrypted-media" allowfullscreen>
+        </iframe>
+    </div>
+
+    <div id="overlay" onclick="startContent()">
+        <span id="overlay-text">Bấm vào đây để bắt đầu (có nhạc nha 😉)</span>
+    </div>
+
+    <video autoplay loop playsinline id="bg-video" muted>
+        <source src="https://cdn.pixabay.com/video/2016/12/04/6646-194317683_large.mp4" type="video/mp4">
+    </video>
+
+    <div class="container">
+        <span id="typing-text"></span><span class="cursor"></span>
+        <br>
+        <button id="btn-action" onclick="dongY()">Inbox tớ nha! 😉</button>
+    </div>
+
+    <script>
+        // =====================================================
+        // PHẦN CHỈNH SỬA
+        const content = "Chào cậu! \n\nGiáng sinh này, mình có một món quà nhỏ muốn tặng cậu. 🎁\n\nTuy là code... nhưng nó là sự chân thành của mình. \n\nNoel này, cậu có thể dành trọn vẹn buổi tối cho tớ, có được không?";
+        const facebookLink = "https://www.facebook.com/quang.sang.850775";
+        // =====================================================
+
+        const textElement = document.getElementById('typing-text');
+        const btn = document.getElementById('btn-action');
+        const video = document.getElementById('bg-video');
+        const musicFrame = document.getElementById('music-frame');
+        const overlay = document.getElementById('overlay');
+        let index = 0;
+        const speed = 70;
+        let contentStarted = false;
+
+        function typeWriter() {
+            if (index < content.length) {
+                if (content.charAt(index) === '\n') {
+                    textElement.innerHTML += '<br>';
+                } else {
+                    textElement.innerHTML += content.charAt(index);
+                }
+                index++;
+                setTimeout(typeWriter, speed);
+            } else {
+                setTimeout(() => {
+                    btn.style.display = "inline-block";
+                }, 1000);
+            }
+        }
+
+        // Hành động khi Crush bấm nút đồng ý (Chuyển hướng đến FB)
+        function dongY() {
+            window.location.href = facebookLink;
+        }
+
+        // FIX: Hàm này được gọi khi người dùng bấm vào lớp phủ
+        function startContent() {
+            if (contentStarted) return; // Chỉ chạy 1 lần
+            contentStarted = true;
+
+            // Ẩn lớp phủ đi
+            overlay.style.display = 'none';
+            
+            // 1. Kích hoạt nhạc Youtube: Bỏ tham số 'mute=1' và thêm 'enablejsapi=1'
+            // Điều khiển iframe để bỏ mute (Cần tương tác để hoạt động)
+            let newSrc = musicFrame.src.replace("mute=1", "mute=0");
+            musicFrame.src = newSrc;
+
+            // 2. Bỏ "muted" cho video nền (Nếu cần tiếng video)
+            video.muted = false;
+
+            // 3. Bắt đầu gõ chữ
+            typeWriter();
+        }
+
+        // Bắt đầu chạy
+        window.onload = function() {
+            // Video MẶC ĐỊNH phát MUTE để tránh bị chặn
+            video.play().catch(error => {}); 
+        };
+    </script>
+</body>
+</html>
